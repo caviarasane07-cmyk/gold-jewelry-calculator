@@ -1,0 +1,10 @@
+ext {
+    cdvMinSdkVersion = project.hasProperty('minSdkVersion') ? rootProject.ext.minSdkVersion : 26
+    cdvCompileSdkVersion = project.hasProperty('compileSdkVersion') ? rootProject.ext.compileSdkVersion : 34
+    cdvTargetSdkVersion = project.hasProperty('targetSdkVersion') ? rootProject.ext.targetSdkVersion : 34
+    cdvBuildToolsVersion = project.hasProperty('buildToolsVersion') ? rootProject.ext.buildToolsVersion : '34.0.0'
+    cdvVersionCode = project.hasProperty('versionCode') ? rootProject.ext.versionCode : 1
+    cdvVersionName = project.hasProperty('versionName') ? rootProject.ext.versionName : "1.0.0"
+    cdvHelpers = [:]
+    cdvPluginPostBuildExtras = []
+}

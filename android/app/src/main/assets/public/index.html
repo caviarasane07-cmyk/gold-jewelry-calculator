@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#faf6ec" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#14110b" media="(prefers-color-scheme: dark)">
+  <title>Gold Jewelry Calculator</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="22" height="22" fill="none">
+            <path d="M9 10h14l4 6-3 7H8l-3-7 4-6Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M12 10l4 13 4-13" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <div>
+          <h1>Gold Jewelry Calculator</h1>
+          <p class="subtitle">Offline rate, wastage &amp; profit guide</p>
+        </div>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <!-- 2x2 Segmented Grid Tabs -->
+      <nav class="tab-grid" role="tablist" aria-label="Calculator modes">
+        <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-tab="rate-to-price">
+          <span class="tab-title">Rate &rarr; Price</span>
+          <span class="tab-sub">Final rate with GST</span>
+        </button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="price-to-wastage">
+          <span class="tab-title">Price &rarr; Wastage</span>
+          <span class="tab-sub">Find hidden wastage %</span>
+        </button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="profit-loss">
+          <span class="tab-title">Profit / Loss</span>
+          <span class="tab-sub">Compare today&rsquo;s value</span>
+        </button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="purchase-rate">
+          <span class="tab-title">Gold Rate / g</span>
+          <span class="tab-sub">Effective buy rate</span>
+        </button>
+      </nav>
+
+      <!-- Input Card -->
+      <section class="card form-card" aria-label="Calculation inputs">
+        <div class="card-header-row">
+          <h2 id="form-section-title" class="section-title">Inputs</h2>
+          <button type="button" id="reset-btn" class="btn-ghost" aria-label="Reset current tab inputs">
+            Reset
+          </button>
+        </div>
+
+        <form id="calc-form" novalidate onsubmit="return false;">
+          <div class="fields-grid">
+            <div class="field-group" id="group-rate">
+              <label for="input-rate" id="label-rate">Gold Market Rate / g (&#8377;)</label>
+              <div class="input-wrap">
+                <span class="input-prefix">&#8377;</span>
+                <input id="input-rate" type="text" inputmode="decimal" autocomplete="off" placeholder="e.g. 7450">
+                <span class="input-suffix">/ g</span>
+              </div>
+            </div>
+
+            <div class="field-group" id="group-weight">
+              <label for="input-weight" id="label-weight">Ornament Weight (g)</label>
+              <div class="input-wrap">
+                <input id="input-weight" type="text" inputmode="decimal" autocomplete="off" placeholder="e.g. 12.5">
+                <span class="input-suffix">g</span>
+              </div>
+            </div>
+
+            <div class="field-group" id="group-final-price">
+              <label for="input-final-price" id="label-final-price">Final Price Incl. GST (&#8377;)</label>
+              <div class="input-wrap">
+                <span class="input-prefix">&#8377;</span>
+                <input id="input-final-price" type="text" inputmode="decimal" autocomplete="off" placeholder="e.g. 105000">
+              </div>
+            </div>
+
+            <div class="field-group" id="group-purchased-value">
+              <label for="input-purchased-value" id="label-purchased-value">Last Purchased Total Value (&#8377;)</label>
+              <div class="input-wrap">
+                <span class="input-prefix">&#8377;</span>
+                <input id="input-purchased-value" type="text" inputmode="decimal" autocomplete="off" placeholder="e.g. 85000">
+              </div>
+            </div>
+
+            <div class="field-row-2col" id="row-percentages">
+              <div class="field-group" id="group-wastage">
+                <label for="input-wastage" id="label-wastage">Wastage % <span class="opt-tag">(optional)</span></label>
+                <div class="input-wrap">
+                  <input id="input-wastage" type="text" inputmode="decimal" autocomplete="off" placeholder="0">
+                  <span class="input-suffix">%</span>
+                </div>
+              </div>
+
+              <div class="field-group" id="group-gst">
+                <label for="input-gst" id="label-gst">GST %</label>
+                <div class="input-wrap">
+                  <input id="input-gst" type="text" inputmode="decimal" autocomplete="off" value="3" placeholder="3">
+                  <span class="input-suffix">%</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </form>
+      </section>
+
+      <!-- Result Section -->
+      <section id="result-section" class="result-section" aria-live="polite">
+        <!-- Populated dynamically by app.js -->
+      </section>
+
+      <!-- History Section -->
+      <section class="card history-card" aria-label="Recent calculations">
+        <div class="card-header-row">
+          <div>
+            <h2 class="section-title">Recent Calculations</h2>
+            <p class="section-sub">Last 8 saved offline on this device</p>
+          </div>
+          <button type="button" id="clear-history-btn" class="btn-ghost" aria-label="Clear calculation history">
+            Clear
+          </button>
+        </div>
+        <div id="history-list" class="history-list">
+          <p class="history-empty">No calculations saved yet. Valid results are saved automatically.</p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="js/calculator.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

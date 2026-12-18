@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Outer gold medallion ring -->
+    <path
+        android:pathData="M54,23 A31,31 0 1,1 53.99,23 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:startX="28"
+                android:startY="24"
+                android:endX="80"
+                android:endY="84"
+                android:type="linear">
+                <item android:color="#FFE5B842" android:offset="0.0" />
+                <item android:color="#FFB8860B" android:offset="0.55" />
+                <item android:color="#FF8C6200" android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <!-- Subtle inner highlight ring -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#FFF9E6A7"
+        android:strokeWidth="1.6"
+        android:pathData="M54,27 A27,27 0 1,1 53.99,27 Z" />
+    <!-- Faceted gold ingot / gem -->
+    <path
+        android:fillColor="#FFFFF9E8"
+        android:pathData="M39,44 L69,44 L75,54 L54,73 L33,54 Z" />
+    <path
+        android:fillColor="#FFF2D479"
+        android:pathData="M39,44 L69,44 L61,54 L47,54 Z" />
+    <path
+        android:fillColor="#FFD4A017"
+        android:pathData="M47,54 L61,54 L54,73 Z" />
+    <path
+        android:fillColor="#FFE9C45A"
+        android:pathData="M33,54 L47,54 L54,73 Z" />
+</vector>

@@ -1,0 +1,8 @@
+{
+  "appId": "com.goldcalc.app",
+  "appName": "Gold Jewelry Calculator",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#faf6ec"
+  }
+}
