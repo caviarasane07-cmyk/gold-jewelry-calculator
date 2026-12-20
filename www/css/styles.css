@@ -469,68 +469,6 @@ body {
   transform: scale(0.99);
 }
 
-/* History */
-.history-list {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.history-empty {
-  margin: 4px 0 0;
-  font-size: 0.86rem;
-  color: var(--text-muted);
-}
-
-.history-item {
-  width: 100%;
-  min-height: 52px;
-  padding: 10px 12px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  background-color: var(--surface-muted);
-  color: var(--text);
-  text-align: left;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-}
-
-.history-item:active {
-  transform: scale(0.99);
-}
-
-.history-meta {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-
-.history-tab {
-  font-size: 0.76rem;
-  font-weight: 700;
-  color: var(--accent-strong);
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
-}
-
-.history-summary {
-  font-size: 0.83rem;
-  color: var(--text-muted);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.history-result {
-  font-size: 0.96rem;
-  font-weight: 800;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
 .toast {
   position: fixed;
   left: 50%;

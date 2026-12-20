@@ -2,8 +2,6 @@
   'use strict';
 
   var Calc = window.GoldCalculator;
-  var HISTORY_KEY = 'gold_calc_history_v1';
-  var MAX_HISTORY = 8;
 
   var TAB_CONFIG = {
     'rate-to-price': {
@@ -68,21 +66,16 @@
       'profit-loss': Object.assign({}, TAB_CONFIG['profit-loss'].defaults),
       'purchase-rate': Object.assign({}, TAB_CONFIG['purchase-rate'].defaults),
     },
-    history: [],
     lastShareText: '',
-    lastHistoryEntry: null,
   };
 
-  var saveTimer = null;
   var toastTimer = null;
 
   var dom = {
     tabButtons: Array.prototype.slice.call(document.querySelectorAll('.tab-btn')),
     formTitle: document.getElementById('form-section-title'),
     resetBtn: document.getElementById('reset-btn'),
-    clearHistoryBtn: document.getElementById('clear-history-btn'),
     resultSection: document.getElementById('result-section'),
-    historyList: document.getElementById('history-list'),
     toast: document.getElementById('toast'),
     groups: {
       rate: document.getElementById('group-rate'),
@@ -116,35 +109,6 @@
       .replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;')
       .replace(/'/g, '&#39;');
-  }
-
-  function loadHistory() {
-    try {
-      var raw = window.localStorage.getItem(HISTORY_KEY);
-      if (!raw) {
-        return [];
-      }
-      var parsed = JSON.parse(raw);
-      return Array.isArray(parsed) ? parsed.slice(0, MAX_HISTORY) : [];
-    } catch (_err) {
-      return [];
-    }
-  }
-
-  function persistHistory(items) {
-    try {
-      window.localStorage.setItem(HISTORY_KEY, JSON.stringify(items.slice(0, MAX_HISTORY)));
-    } catch (_err) {
-      // Ignore storage failures (private mode / quota)
-    }
-  }
-
-  function clearHistoryStorage() {
-    try {
-      window.localStorage.removeItem(HISTORY_KEY);
-    } catch (_err) {
-      // Ignore storage failures
-    }
   }
 
   function showToast(message) {
@@ -277,8 +241,6 @@
           renderBreakdownRow('Final Jewelry Rate', Calc.formatINR(res.finalRate), true),
         ].join(''),
         shareText: share1,
-        historyHeadline: Calc.formatINR(res.finalRate),
-        historySummary: Calc.formatGrams(res.weight) + ' \u2022 Wastage ' + Calc.formatPercent(res.wastagePct),
       };
     }
 
@@ -311,8 +273,6 @@
           renderBreakdownRow('Wastage %', wastagePctText, true),
         ].join(''),
         shareText: share2,
-        historyHeadline: wastagePctText,
-        historySummary: Calc.formatGrams(res.weight) + ' \u2022 Paid ' + Calc.formatINR(res.finalPrice),
       };
     }
 
@@ -359,8 +319,6 @@
           renderBreakdownRow('Break-even Rate / g', Calc.formatINR(res.breakEvenRate) + ' / g', true),
         ].join(''),
         shareText: share3,
-        historyHeadline: value3,
-        historySummary: Calc.formatGrams(res.weight) + ' \u2022 Today ' + Calc.formatINR(res.todayRate) + '/g',
       };
     }
 
@@ -389,8 +347,6 @@
         renderBreakdownRow('Gold Rate / g at Purchase', Calc.formatINR(res.goldRatePerGram) + ' / g', true),
       ].join(''),
       shareText: share4,
-      historyHeadline: Calc.formatINR(res.goldRatePerGram) + ' / g',
-      historySummary: Calc.formatGrams(res.weight) + ' \u2022 Paid ' + Calc.formatINR(res.finalPrice),
     };
   }
 
@@ -398,14 +354,8 @@
     var tabId = state.activeTab;
     var res = evaluateActiveTab();
 
-    if (saveTimer) {
-      clearTimeout(saveTimer);
-      saveTimer = null;
-    }
-
     if (res.status === 'incomplete' || res.status === 'invalid') {
       state.lastShareText = '';
-      state.lastHistoryEntry = null;
       dom.resultSection.innerHTML =
         '<div class="hint-card">' + escapeHtml(res.hint) + '</div>';
       return;
@@ -413,7 +363,6 @@
 
     if (res.status === 'warning') {
       state.lastShareText = '';
-      state.lastHistoryEntry = null;
       dom.resultSection.innerHTML =
         '<div class="warning-card" role="alert">' + escapeHtml(res.warning) + '</div>';
       return;
@@ -421,14 +370,6 @@
 
     var view = buildOutputView(tabId, res);
     state.lastShareText = view.shareText;
-    state.lastHistoryEntry = {
-      tabId: tabId,
-      tabLabel: TAB_CONFIG[tabId].label,
-      headline: view.historyHeadline,
-      summary: view.historySummary,
-      inputs: Object.assign({}, state.inputs[tabId]),
-      timestamp: Date.now(),
-    };
 
     dom.resultSection.innerHTML =
       '<div class="headline-card ' + escapeHtml(view.headlineClass) + '">' +
@@ -446,58 +387,6 @@
     if (shareBtn) {
       shareBtn.addEventListener('click', handleShareClick);
     }
-
-    saveTimer = setTimeout(function () {
-      commitHistoryEntry(state.lastHistoryEntry);
-    }, 900);
-  }
-
-  function commitHistoryEntry(entry) {
-    if (!entry) {
-      return;
-    }
-    var signature = JSON.stringify({
-      tabId: entry.tabId,
-      inputs: entry.inputs,
-    });
-    if (state.history.length > 0) {
-      var top = state.history[0];
-      var topSignature = JSON.stringify({
-        tabId: top.tabId,
-        inputs: top.inputs,
-      });
-      if (signature === topSignature) {
-        return;
-      }
-    }
-    state.history.unshift(entry);
-    if (state.history.length > MAX_HISTORY) {
-      state.history = state.history.slice(0, MAX_HISTORY);
-    }
-    persistHistory(state.history);
-    renderHistory();
-  }
-
-  function renderHistory() {
-    if (!state.history.length) {
-      dom.historyList.innerHTML =
-        '<p class="history-empty">No calculations saved yet. Valid results are saved automatically.</p>';
-      return;
-    }
-
-    dom.historyList.innerHTML = state.history
-      .map(function (item, idx) {
-        return (
-          '<button type="button" class="history-item" data-history-index="' + idx + '">' +
-            '<span class="history-meta">' +
-              '<span class="history-tab">' + escapeHtml(item.tabLabel) + '</span>' +
-              '<span class="history-summary">' + escapeHtml(item.summary) + '</span>' +
-            '</span>' +
-            '<span class="history-result">' + escapeHtml(item.headline) + '</span>' +
-          '</button>'
-        );
-      })
-      .join('');
   }
 
   function copyFallback(text) {
@@ -532,10 +421,6 @@
     var text = state.lastShareText;
     if (!text) {
       return;
-    }
-
-    if (state.lastHistoryEntry) {
-      commitHistoryEntry(state.lastHistoryEntry);
     }
 
     var capShare =
@@ -603,9 +488,6 @@
         if (!nextTab || nextTab === state.activeTab) {
           return;
         }
-        if (state.lastHistoryEntry) {
-          commitHistoryEntry(state.lastHistoryEntry);
-        }
         state.activeTab = nextTab;
         syncFormFields();
         renderResult();
@@ -625,37 +507,12 @@
       syncFormFields();
       renderResult();
     });
-
-    dom.clearHistoryBtn.addEventListener('click', function () {
-      state.history = [];
-      clearHistoryStorage();
-      renderHistory();
-      showToast('History cleared');
-    });
-
-    dom.historyList.addEventListener('click', function (event) {
-      var itemBtn = event.target.closest('.history-item');
-      if (!itemBtn) {
-        return;
-      }
-      var idx = Number(itemBtn.getAttribute('data-history-index'));
-      var entry = state.history[idx];
-      if (!entry || !TAB_CONFIG[entry.tabId]) {
-        return;
-      }
-      state.activeTab = entry.tabId;
-      state.inputs[entry.tabId] = Object.assign({}, TAB_CONFIG[entry.tabId].defaults, entry.inputs);
-      syncFormFields();
-      renderResult();
-    });
   }
 
   function init() {
-    state.history = loadHistory();
     bindEvents();
     syncFormFields();
     renderResult();
-    renderHistory();
   }
 
   init();

@@ -11,7 +11,6 @@ A mobile-first, 100% offline Android app built with plain HTML, CSS, and vanilla
   4. **Gold Rate / g**: Computes the effective gold rate per gram at purchase after removing GST and wastage.
 - **Live Calculations**: Results update automatically as you type, with a **Reset** button per tab.
 - **Indian Currency Formatting**: Uses `toLocaleString('en-IN')` with 2 decimals (e.g., `₹ 1,29,986.00`).
-- **Offline History**: Saves the last 8 calculations in `localStorage` with tap-to-restore and a **Clear** button.
 - **Native Share Sheet**: Uses `@capacitor/share` (`Copy / Share Result`) with browser clipboard fallback.
 - **Gold & Cream Theme**: Supports automatic light/dark mode (`prefers-color-scheme`), notch safe areas, `44px+` touch targets, `17px` decimal numeric inputs, portrait lock, and a gold adaptive icon + splash screen (Android 8 / API 26+).
 
@@ -27,7 +26,7 @@ A mobile-first, 100% offline Android app built with plain HTML, CSS, and vanilla
 │   ├── css/styles.css
 │   └── js/
 │       ├── calculator.js             # Pure calculation formulas & formatting
-│       └── app.js                    # UI state, live rendering, history & Share
+│       └── app.js                    # UI state, live rendering & Share
 ├── capacitor.config.json
 └── package.json
 ```
